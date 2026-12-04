@@ -1,5 +1,5 @@
 {
-  "semana": "2026-11-27T15:00:00.000Z",
+  "semana": "2026-12-04T15:00:00.000Z",
   "base": {
     "76561198856536439": {
       "premier": null
@@ -17,7 +17,7 @@
       "premier": null
     },
     "76561199101650425": {
-      "premier": 4346
+      "premier": 4607
     },
     "76561198860991191": {
       "premier": 18580
@@ -26,5 +26,8 @@
       "premier": 21053
     }
   },
-  "anterior": null
+  "anterior": {
+    "nombre": "ELAYAS",
+    "subio": 261
+  }
 }
