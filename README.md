@@ -19,7 +19,7 @@ El ranking muestra quién **más subió de Premier** desde el viernes a las 12 y
 ### 📜 Historial de partidas (#historial)
 Cada partida que juegan los registrados aparece en **#historial**: victoria o derrota, mapa, modo, resultado y las stats de cada uno (K/D/A, ADR, HS y rating de Leetify). Si varios jugaron juntos, va un solo resumen con todos, y el de mejor rating lleva ⭐. El título lleva a la partida completa en Leetify.
 
-Solo publica partidas de las últimas 48 horas, y para no repetir mira lo que ya publicó en el canal. Es opcional: si no está `CANAL_HISTORIAL`, se saltea.
+Solo publica partidas de las últimas 48 horas (para recuperar más viejas: **Run workflow** con *horas_historial*), y para no repetir mira lo que ya publicó en el canal. Es opcional: si no está `CANAL_HISTORIAL`, se saltea.
 
 ### 🎬 Clips de TikTok (#clips)
 Cada 15 minutos revisa la cuenta **@brosss.clips** y publica en **#clips** los videos nuevos (de los últimos 3 días), con el link para que Discord muestre el reproductor. Para no repetir, mira lo que ya publicó en el canal.

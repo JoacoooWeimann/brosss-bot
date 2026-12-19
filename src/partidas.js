@@ -57,12 +57,12 @@ export async function consultarPartidas(steamId, pedir, clave) {
 
 // Junta las partidas de todos: una entrada por partida, con los
 // registrados que jugaron. Solo las recientes y no publicadas.
-export function agrupar(partidasPorJugador, { ahora, publicadas = new Set() }) {
+export function agrupar(partidasPorJugador, { ahora, publicadas = new Set(), ventana = VENTANA_MS }) {
   const porId = new Map();
   for (const { jugador, partidas } of partidasPorJugador) {
     for (const p of partidas) {
       const fin = Date.parse(p.finished_at);
-      if (!p.id || !(ahora - fin <= VENTANA_MS) || publicadas.has(urlPartida(p.id))) continue;
+      if (!p.id || !(ahora - fin <= ventana) || publicadas.has(urlPartida(p.id))) continue;
       const stats = p.stats?.find((s) => s.steam64_id === jugador.steamId);
       if (!stats) continue;
       if (!porId.has(p.id)) porId.set(p.id, { id: p.id, fin, mapa: p.map_name, modo: p.data_source, jugadores: [] });

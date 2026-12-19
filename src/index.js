@@ -129,7 +129,7 @@ async function mejorarSinImagen({ cliente, pedir, canalHistorial, claveLeetify, 
   return mejorados;
 }
 
-async function publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, jugadores, botId, ahora, conImagen }) {
+async function publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, jugadores, botId, ahora, conImagen, ventanaPartidas }) {
   try {
     const mensajes = await cliente.mensajes(canalHistorial, 100);
     const publicadas = yaPublicadas(mensajes, botId);
@@ -142,7 +142,7 @@ async function publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, 
         return { jugador, partidas: [] };
       }
     });
-    const nuevas = agrupar(partidasPorJugador, { ahora, publicadas });
+    const nuevas = agrupar(partidasPorJugador, { ahora, publicadas, ventana: ventanaPartidas });
     const publicadasAhora = [];
     for (const [i, p] of nuevas.entries()) {
       if (i) await pausa(PAUSA_LEETIFY_MS);
@@ -328,7 +328,7 @@ async function publicarRanking({ cliente, pedir, canalRanking, canalVincular, pr
 export async function ejecutar({
   cliente, pedir, canalVincular, canalRanking, canalHistorial, canalClips, usuarioTiktok = "brosss.clips", canalBump, rolBump, canalMemes, subreddits = SUBREDDITS, memesCada, memesForzar = false,
   canalStreams, canalRedes, rolStream, kickExtra = "",
-  claveLeetify, historial = null, ahora = Date.now(), conImagen = false, registroLogrosPrevio = null, datosPrevios = null,
+  claveLeetify, historial = null, ahora = Date.now(), conImagen = false, registroLogrosPrevio = null, datosPrevios = null, ventanaPartidas,
 }) {
   const registros = registrosDesdeMensajes(await cliente.mensajes(canalVincular));
   const resultados = await enTandas(registros, EN_PARALELO, (r) => evaluar(r, { pedir, claveLeetify }));
@@ -368,7 +368,7 @@ export async function ejecutar({
   }
 
   const historialPartidas = canalHistorial
-    ? await publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, jugadores, botId: yo.id, ahora, conImagen })
+    ? await publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, jugadores, botId: yo.id, ahora, conImagen, ventanaPartidas })
     : { publicadas: [], partidasPorJugador: [] };
   const partidas = historialPartidas.publicadas.length;
 
@@ -468,6 +468,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     conImagen: true,
     registroLogrosPrevio,
     datosPrevios,
+    // Para recuperar partidas viejas a mano (Run workflow → horas_historial)
+    ventanaPartidas: Number(process.env.HISTORIAL_HORAS) > 0 ? Number(process.env.HISTORIAL_HORAS) * 60 * 60 * 1000 : undefined,
     claveLeetify: LEETIFY_API_KEY,
     historial,
   });

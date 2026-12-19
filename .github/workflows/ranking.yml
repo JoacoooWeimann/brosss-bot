@@ -11,6 +11,10 @@ on:
         description: "Publicar memes ahora (uno de cada comunidad), sin esperar"
         type: boolean
         default: false
+      horas_historial:
+        description: "Recuperar partidas de las últimas N horas en #historial (vacío = 48)"
+        type: string
+        default: ""
 
 # Si una vuelta tarda, la siguiente espera (no se pisan)
 concurrency:
@@ -48,6 +52,7 @@ jobs:
           MEMES_SUBREDDITS: ${{ vars.MEMES_SUBREDDITS }}
           MEMES_CADA_MINUTOS: ${{ vars.MEMES_CADA_MINUTOS }}
           MEMES_FORZAR: ${{ inputs.memes_ahora }}
+          HISTORIAL_HORAS: ${{ inputs.horas_historial }}
           CANAL_STREAMS: ${{ vars.CANAL_STREAMS || secrets.CANAL_STREAMS }}
           CANAL_REDES: ${{ vars.CANAL_REDES || secrets.CANAL_REDES }}
           ROL_STREAM: ${{ vars.ROL_STREAM || secrets.ROL_STREAM }}

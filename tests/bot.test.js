@@ -216,3 +216,12 @@ test("el ranking en imagen avisa cuando los datos son viejos", async () => {
   assert.match(embedConImagen("r.png", { datosViejos: true }).description, /Leetify no está respondiendo/);
   assert.match(embedConImagen("r.png", {}).description, /Actualizado/);
 });
+
+test("historial: la ventana de 48 horas se puede ampliar para recuperar partidas viejas", async () => {
+  const { agrupar } = await import("../src/partidas.js");
+  const ahora = Date.parse("2026-12-19T12:00:00Z");
+  const lista = [{ jugador: { steamId: "s" }, partidas: [{ id: "vieja", finished_at: "2026-12-11T04:00:00Z", stats: [{ steam64_id: "s" }] }] }];
+  assert.equal(agrupar(lista, { ahora }).length, 0);
+  assert.equal(agrupar(lista, { ahora, ventana: undefined }).length, 0);
+  assert.equal(agrupar(lista, { ahora, ventana: 288 * 3600e3 }).length, 1);
+});
