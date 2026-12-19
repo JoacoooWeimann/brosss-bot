@@ -78,6 +78,7 @@ export function leerAreas(datos) {
 export async function consultarLeetify(steamId, pedir, clave) {
   const res = await pedirLeetify(`${LEETIFY}/v3/profile?steam64_id=${steamId}`, pedir, clave);
   if (res.status === 429) throw errorDeLimite();
+  if (res.status === 401) throw new Error("Leetify pide una clave válida: revisá el secret LEETIFY_API_KEY");
   if (res.status === 404) return { estado: "sin-cuenta" };
   if (!res.ok) throw new Error(`Leetify respondió ${res.status}`);
   const datos = await res.json();

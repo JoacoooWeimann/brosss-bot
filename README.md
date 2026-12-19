@@ -117,7 +117,7 @@ En este repositorio → **Settings → Secrets and variables → Actions**:
 | Pestaña | Nombre | Valor |
 |---|---|---|
 | Secrets | `DISCORD_TOKEN` | el token del paso 1 |
-| Secrets | `LEETIFY_API_KEY` | *(opcional)* clave de Leetify, sube el límite de pedidos |
+| Secrets | `LEETIFY_API_KEY` | clave de Leetify, se pide en [leetify.com/app/developer](https://leetify.com/app/developer). **Obligatoria** desde diciembre de 2026: sin ella Leetify responde 401 |
 | Variables (o Secrets) | `CANAL_VINCULAR` | ID de #vincular |
 | Variables (o Secrets) | `CANAL_RANKING` | ID de #ranking |
 | Variables (o Secrets) | `CANAL_HISTORIAL` | ID de #historial (para los resúmenes de partidas) |

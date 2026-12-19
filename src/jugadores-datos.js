@@ -24,6 +24,7 @@ export function armarDatos(jugadores, { previo = null, registrados = [] } = {}) 
       winrate: j.winrate ?? null,
       partidas: j.partidas ?? null,
       faceit: j.faceit ?? null,
+      faceitElo: j.faceitElo ?? null,
       avatar: j.avatar ?? null,
       steamId: j.steamId ?? null,
       areas: j.areas ?? {},
@@ -37,6 +38,21 @@ export function armarDatos(jugadores, { previo = null, registrados = [] } = {}) 
   }
   const ordenado = Object.fromEntries(Object.entries(porUsuario).sort(([a], [b]) => a.localeCompare(b)));
   return { jugadores: ordenado };
+}
+
+// Los últimos datos buenos de alguien, con la forma que espera el ranking
+export function comoJugador(usuarioId, datos) {
+  return {
+    ...datos,
+    usuarioId,
+    premier: datos.premier ?? null,
+    faceit: datos.faceit ?? null,
+    faceitElo: datos.faceitElo ?? null,
+    winrate: datos.winrate ?? null,
+    partidas: datos.partidas ?? null,
+    aim: datos.areas?.aim ?? null,
+    hs: datos.areas?.hs ?? null,
+  };
 }
 
 export async function leer(archivo = ARCHIVO) {

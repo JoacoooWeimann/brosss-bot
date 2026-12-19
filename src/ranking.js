@@ -90,11 +90,14 @@ export function armarEmbed(jugadores, { canalVincular, ahora = Date.now(), seman
 
 // El embed cuando el ranking va como imagen: solo el título, cómo entrar,
 // la hora y la imagen adjunta (la tabla, el podio y los destacados van en ella)
-export function embedConImagen(archivo, { canalVincular, ahora = Date.now() } = {}) {
+// datosViejos: Leetify no respondió para nadie y se muestran los últimos guardados
+export function embedConImagen(archivo, { canalVincular, ahora = Date.now(), datosViejos = false } = {}) {
   const comoEntrar = canalVincular ? `Para entrar, pegá tu link de Steam en <#${canalVincular}>.\n` : "";
   return {
     title: "🏆 RANKING CS2 · BROSSS",
-    description: `${comoEntrar}Actualizado <t:${Math.floor(ahora / 1000)}:R>`,
+    description: datosViejos
+      ? `${comoEntrar}⚠️ Leetify no está respondiendo: estos son los últimos datos guardados.`
+      : `${comoEntrar}Actualizado <t:${Math.floor(ahora / 1000)}:R>`,
     color: VERDE,
     image: { url: `attachment://${archivo}` },
     footer: { text: "Datos de Leetify · se actualiza solo cada 15 min · la semana arranca los viernes a las 12", icon_url: ICONO },

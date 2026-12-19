@@ -194,3 +194,25 @@ test("pedidos a Leetify: reintenta si corta (429) y respeta Retry-After", async 
   assert.equal((await pedirLeetify("u", async () => (m++, { status: 429 }), null, { espera: 1 })).status, 429);
   assert.equal(m, 3);
 });
+
+test("si Leetify falla para todos: el ranking usa los datos guardados y la semana no se toca", async () => {
+  const enviados = [];
+  const cliente = { ...clienteFalso([msg("30", "3", "76561190000000003")]), enviar: async (c, cuerpo) => enviados.push(cuerpo) };
+  const historial = { semana: "2020-01-03T15:00:00.000Z", base: { x: { premier: 1 } }, anterior: null };
+  const datosPrevios = { jugadores: { 3: { nombre: "Guardado", premier: 18000, faceit: null, areas: { aim: 80 } } } };
+  const opciones = { cliente, pedir: async () => ({ status: 401, ok: false }), canalVincular: "vincular", canalRanking: "ranking", historial };
+  const r = await ejecutar({ ...opciones, datosPrevios });
+  assert.equal(r.sinLeetify, true);
+  assert.equal(r.historial, historial);
+  assert.match(enviados[0].embeds[0].description, /Guardado/);
+  // Sin nada guardado, no publica un ranking vacío
+  enviados.length = 0;
+  await ejecutar(opciones);
+  assert.deepEqual(enviados, []);
+});
+
+test("el ranking en imagen avisa cuando los datos son viejos", async () => {
+  const { embedConImagen } = await import("../src/ranking.js");
+  assert.match(embedConImagen("r.png", { datosViejos: true }).description, /Leetify no está respondiendo/);
+  assert.match(embedConImagen("r.png", {}).description, /Actualizado/);
+});

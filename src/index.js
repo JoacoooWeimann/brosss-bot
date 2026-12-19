@@ -299,7 +299,7 @@ async function streamsYRedes({ cliente, pedir, canalStreams, canalRedes, rolStre
 // El ranking como imagen (podio, chapas de Premier, FACEIT). La imagen se
 // sube solo si cambió; si no, se edita el texto ("actualizado hace…").
 // Si no se puede dibujar, queda la tabla de texto de siempre.
-async function publicarRanking({ cliente, pedir, canalRanking, canalVincular, propio, jugadores, datosSemana, ahora, conImagen }) {
+async function publicarRanking({ cliente, pedir, canalRanking, canalVincular, propio, jugadores, datosSemana, ahora, conImagen, datosViejos }) {
   const textoPlano = {
     embeds: [armarEmbed(jugadores, { canalVincular, ahora, semana: datosSemana })],
     allowed_mentions: { parse: [] },
@@ -311,7 +311,7 @@ async function publicarRanking({ cliente, pedir, canalRanking, canalVincular, pr
       const avatares = await cargarAvatares(orden, pedir);
       const svg = svgRanking(orden, { semana: datosSemana, avatares, cambios: datosSemana.cambios ?? {} });
       const archivo = `ranking-${huella(svg)}.png`;
-      const cuerpo = { embeds: [embedConImagen(archivo, { canalVincular, ahora })], allowed_mentions: { parse: [] } };
+      const cuerpo = { embeds: [embedConImagen(archivo, { canalVincular, ahora, datosViejos })], allowed_mentions: { parse: [] } };
       const yaEsta = propio?.attachments?.some((a) => a.filename === archivo);
       if (propio && yaEsta) return await cliente.editar(canalRanking, propio.id, cuerpo);
       const adjunto = [{ nombre: archivo, datos: await renderizar(svg) }];
@@ -328,22 +328,28 @@ async function publicarRanking({ cliente, pedir, canalRanking, canalVincular, pr
 export async function ejecutar({
   cliente, pedir, canalVincular, canalRanking, canalHistorial, canalClips, usuarioTiktok = "brosss.clips", canalBump, rolBump, canalMemes, subreddits = SUBREDDITS, memesCada, memesForzar = false,
   canalStreams, canalRedes, rolStream, kickExtra = "",
-  claveLeetify, historial = null, ahora = Date.now(), conImagen = false, registroLogrosPrevio = null,
+  claveLeetify, historial = null, ahora = Date.now(), conImagen = false, registroLogrosPrevio = null, datosPrevios = null,
 }) {
   const registros = registrosDesdeMensajes(await cliente.mensajes(canalVincular));
   const resultados = await enTandas(registros, EN_PARALELO, (r) => evaluar(r, { pedir, claveLeetify }));
 
   const jugadores = [];
+  // Si Leetify falló para alguien, en el ranking quedan sus últimos datos
+  const guardados = [];
   for (const [i, registro] of registros.entries()) {
     const { estado, perfil, steamId } = resultados[i];
     await marcar(cliente, canalVincular, registro, estado);
     // En el ranking se ve el nombre de Discord, no el de Steam
     if (estado === "ok")
       jugadores.push({ ...perfil, nombre: registro.nombre, steamId, usuarioId: registro.usuarioId, avatar: registro.avatar });
+    else if (estado === "reintentar" && datosPrevios?.jugadores?.[registro.usuarioId])
+      guardados.push(datosJugadores.comoJugador(registro.usuarioId, datosPrevios.jugadores[registro.usuarioId]));
   }
+  const sinLeetify = registros.length > 0 && resultados.every((r) => r.estado === "reintentar");
 
   // Jugador de la semana: el que más subió desde el viernes
-  const historialNuevo = semana.actualizar(historial, jugadores, ahora);
+  // (sin Leetify no se toca: si no, la semana arrancaría vacía)
+  const historialNuevo = sinLeetify && historial ? historial : semana.actualizar(historial, jugadores, ahora);
   const datosSemana = {
     anterior: historialNuevo.anterior,
     actual: semana.lider(historialNuevo.base, jugadores),
@@ -354,7 +360,12 @@ export async function ejecutar({
   const propio = (await cliente.mensajes(canalRanking, 50)).find(
     (m) => m.author?.id === yo.id && m.embeds?.[0]?.title?.startsWith("🏆")
   );
-  await publicarRanking({ cliente, pedir, canalRanking, canalVincular, propio, jugadores, datosSemana, ahora, conImagen });
+  // Sin Leetify y sin nada guardado, el ranking que ya está se deja como está
+  if (!sinLeetify || guardados.length) {
+    await publicarRanking({
+      cliente, pedir, canalRanking, canalVincular, propio, jugadores: [...jugadores, ...guardados], datosSemana, ahora, conImagen, datosViejos: sinLeetify,
+    });
+  }
 
   const historialPartidas = canalHistorial
     ? await publicarPartidas({ cliente, pedir, canalHistorial, claveLeetify, jugadores, botId: yo.id, ahora, conImagen })
@@ -393,6 +404,7 @@ export async function ejecutar({
     // Para /team: las stats de los vinculados (el arranque las guarda)
     jugadores,
     usuariosRegistrados: registros.map((r) => r.usuarioId),
+    sinLeetify,
     registroLogros,
     logrosAnunciados: anunciar.length,
   };
@@ -434,6 +446,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pedir = crearPedir();
   const historial = await semana.leer();
   const registroLogrosPrevio = await logros.leer();
+  const datosPrevios = await datosJugadores.leer();
   const resumen = await ejecutar({
     cliente: crearCliente(DISCORD_TOKEN),
     pedir,
@@ -454,6 +467,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     kickExtra: process.env.KICK_EXTRA ?? "",
     conImagen: true,
     registroLogrosPrevio,
+    datosPrevios,
     claveLeetify: LEETIFY_API_KEY,
     historial,
   });
@@ -468,8 +482,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.warn(`Lineups: ${error.message}`);
   }
   if (resumen.jugadores) {
-    const previo = await datosJugadores.leer();
-    await datosJugadores.guardar(datosJugadores.armarDatos(resumen.jugadores, { previo, registrados: resumen.usuariosRegistrados }));
+    await datosJugadores.guardar(datosJugadores.armarDatos(resumen.jugadores, { previo: datosPrevios, registrados: resumen.usuariosRegistrados }));
   }
   // Clips para la página web: si falla, el resto ya se hizo
   const web = await actualizarClipsWeb({
@@ -477,6 +490,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     usuario: process.env.TIKTOK_USUARIO || "brosss.clips",
     pedir,
   }).catch((error) => (console.warn(`Clips web: ${error.message}`), { cambio: false, portadas: 0 }));
+  // Queda como error a la vista en la vuelta de Actions, sin cortar el resto
+  if (resumen.sinLeetify) console.log("::error::Leetify no respondió para ningún jugador (ver arriba). El ranking muestra los últimos datos guardados.");
   console.log(
     `Listo: ${resumen.enRanking} de ${resumen.registrados} jugadores en el ranking, ` +
       `${resumen.partidas} partidas nuevas en el historial, ${resumen.clips} clips nuevos${resumen.bump ? ", recordatorio de bump enviado" : ""}${resumen.meme ? ", meme publicado" : ""}${resumen.streams ? `, ${resumen.streams} alertas de stream` : ""}${cambio ? ", historial de la semana actualizado" : ""}${web.cambio ? `, clips de la web actualizados (${web.portadas} portadas nuevas)` : ""}.`
