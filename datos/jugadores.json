@@ -533,8 +533,8 @@
       "premier": null,
       "winrate": 0.3704,
       "partidas": 82,
-      "faceit": null,
-      "faceitElo": null,
+      "faceit": 4,
+      "faceitElo": 1000,
       "avatar": "https://cdn.discordapp.com/avatars/515342127895543808/4e97ecc3d4160463571b0fe80c8e8d2f.png?size=128",
       "steamId": "76561198989511094",
       "areas": {
@@ -1054,8 +1054,8 @@
       "premier": null,
       "winrate": 0.6207,
       "partidas": 193,
-      "faceit": null,
-      "faceitElo": null,
+      "faceit": 3,
+      "faceitElo": 896,
       "avatar": "https://cdn.discordapp.com/avatars/826980367092809792/2ccb42214b07887f008230eeee020a0b.png?size=128",
       "steamId": "76561199156665192",
       "areas": {
