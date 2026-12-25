@@ -1,5 +1,5 @@
 {
-  "semana": "2026-12-18T15:00:00.000Z",
+  "semana": "2026-12-25T15:00:00.000Z",
   "base": {
     "76561198856536439": {
       "premier": null
@@ -17,14 +17,17 @@
       "premier": null
     },
     "76561199101650425": {
-      "premier": 4765
+      "premier": 4659
     },
     "76561198860991191": {
-      "premier": 18470
+      "premier": 19068
     },
     "76561199100973080": {
-      "premier": 19487
+      "premier": 19999
     }
   },
-  "anterior": null
+  "anterior": {
+    "nombre": "Joacooo",
+    "subio": 598
+  }
 }
