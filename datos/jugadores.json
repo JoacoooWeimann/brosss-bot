@@ -356,8 +356,8 @@
       "premier": 19068,
       "winrate": 0.4444,
       "partidas": 331,
-      "faceit": null,
-      "faceitElo": null,
+      "faceit": 3,
+      "faceitElo": 807,
       "avatar": "https://cdn.discordapp.com/avatars/492855542981591052/08cc9d07f74afba855ae00b00ac544d7.png?size=128",
       "steamId": "76561198860991191",
       "areas": {
